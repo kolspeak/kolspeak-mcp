@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "kolspeak": {
+      "url": "https://kolspeak.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ks_live_YOUR_KEY"
+      }
+    }
+  }
+}
