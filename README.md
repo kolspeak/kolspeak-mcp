@@ -2,6 +2,8 @@
 
 Kolspeak places outbound phone calls in natural spoken Israeli Hebrew for AI agents. Send a destination, an objective, and a Hebrew opening line. Get back status, transcript, summary, and outcome.
 
+Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **ChatGPT (Dots)**, **Cursor**, and any MCP-compatible client or REST app.
+
 - **Website:** [kolspeak.com](https://kolspeak.com)
 - **Remote MCP:** `https://kolspeak.com/mcp` (Streamable HTTP)
 - **REST API:** `https://kolspeak.com/v1`
@@ -12,7 +14,7 @@ Kolspeak places outbound phone calls in natural spoken Israeli Hebrew for AI age
 - **Natural spoken Israeli Hebrew**, with seamless switching to English if the callee speaks or requests English.
 - **Remote MCP server** at `https://kolspeak.com/mcp`, with **OAuth 2.1** and **API key** auth (`Authorization: Bearer ks_live_...`).
 - **Prepaid `$0.22/min` USD**, 1-minute minimum, rounded up to whole minutes. **No subscription.**
-- **1 free 60-second trial call** for verified accounts (Sign in with Google or email verification).
+- **1 free 60-second trial call — no credit card required** (for verified accounts; Sign in with Google or email verification).
 - **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
@@ -99,14 +101,14 @@ Or add this to `.mcp.json`:
 }
 ```
 
-### ChatGPT / Grok
+### Muse, Grok Bot, Instinct, ChatGPT (Dots), and Claude (Duet)
 
 Add Kolspeak as a remote MCP connector:
 
 - **URL:** `https://kolspeak.com/mcp`
 - **Auth:** OAuth 2.1, or header `Authorization: Bearer ks_live_YOUR_KEY`
 
-In ChatGPT, use a custom connector / developer-mode MCP app. In Grok, add a custom MCP connector with the same URL.
+In your agent's MCP or connector settings, add a remote (custom) MCP server with the URL above, then sign in with OAuth 2.1 or paste your API key. The same remote URL works in ChatGPT and Grok.
 
 ### Streamable HTTP clients
 
@@ -154,12 +156,14 @@ Confirm the destination and objective with the user, and check `estimate_call_co
 - Call `050-000-0000` in Hebrew and ask Daniel's clinic whether Thursday morning has an open appointment. Use the Amit voice. Wait for the result and summarize it.
 - Check my Kolspeak balance, estimate the cost of a 2-minute call to `+972500000000`, then place the call only if I confirm.
 - If a phone menu answers, include this in the objective: אם עונה תפריט קולי, הקש 2 לשירות לקוחות.
+- Call the Israeli store at `050-000-0000` in Hebrew and ask whether the item I'm looking for is in stock, and how much it costs. Wait for the result and tell me if it's available and the price.
 
 **עברית**
 
 - תתקשר ל־`050-000-0000` בעברית ותשאל אם יש תור פנוי ביום חמישי בבוקר. תחכה לסיום השיחה ותסכם לי את התוצאה.
 - תבדוק את היתרה שלי ב־Kolspeak, תעריך עלות של שיחה של 2 דקות, ותתקשר רק אחרי שאאשר.
 - אם עונה תפריט קולי, תכתוב במטרת השיחה: אם עונה תפריט קולי, הקש 2 לשירות לקוחות.
+- תתקשר לחנות ב־`050-000-0000` בעברית ותבדוק אם המוצר שאני מחפש נמצא במלאי וכמה הוא עולה. תחכה לסיום השיחה ותגיד לי אם יש אותו במלאי ומה המחיר.
 
 ## REST quickstart
 
@@ -214,6 +218,8 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 
 - [kolspeak.com](https://kolspeak.com)
 - [Docs](https://kolspeak.com/docs)
+- [Hebrew Voice AI](https://kolspeak.com/hebrew)
+- [Blog & Guides](https://kolspeak.com/blog)
 - [FAQ](https://kolspeak.com/faq)
 - [Pricing](https://kolspeak.com/pricing)
 - [llms.txt](https://kolspeak.com/llms.txt)
