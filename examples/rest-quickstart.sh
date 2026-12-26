@@ -15,7 +15,7 @@ curl -sS https://kolspeak.com/v1/calls \
     "to": "+972500000000",
     "first_message": "שלום, זה דניאל. אני מתקשר לתאם תור לשבוע הבא, מתי יש לכם מקום פנוי?",
     "objective": "Confirm an appointment next week, in Hebrew.",
-    "voice": "Daniel",
+    "voice": "Amit",
     "caller_gender": "male",
     "callee_gender": "auto",
     "max_duration_seconds": 180,

@@ -14,7 +14,7 @@ Kolspeak places outbound phone calls in natural spoken Israeli Hebrew for AI age
 - **Prepaid `$0.22/min` USD**, 1-minute minimum, rounded up to whole minutes. **No subscription.**
 - **1 free 60-second trial call** for verified accounts (Sign in with Google or email verification).
 - **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
-- **Hebrew voices:** default male voice **Daniel**, default female voice **Maya**. 30 voices in total.
+- **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
 - **Transcripts are saved by default** and stay scoped to your account.
 - **Diagnostic audio** is retained internally for up to **14 days**, then deleted automatically. Delete a call's transcript and diagnostic audio immediately with `DELETE /v1/calls/{call_id}` (MCP: `delete_call_content`).
@@ -134,7 +134,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` (server `kolspeak` 1.0.0):
 | `wait_for_call` | Wait until a call reaches a terminal status, then return status, transcript, summary, duration, and cost in one response. |
 | `stop_call` | Hang up / terminate an active call mid-flight. Idempotent if the call already ended. |
 | `list_calls` | List recent calls on this account. Optional `limit` and `status` filter. |
-| `get_balance` | Get prepaid USD balance, reserved credit, trial status, and verified phone. |
+| `get_balance` | Get prepaid USD balance, reserved credit, and free-trial eligibility. |
 | `delete_call_content` | Delete a finished call's transcript, summary, and diagnostic audio immediately. Billing metadata stays on the account. |
 | `estimate_call_cost` | Estimate prepaid cost at $0.22 per minute, rounded up to whole minutes. Check this before placing a paid call. |
 | `start_caller_id_verification` | Start verifying the user's own phone number so outbound calls can present it as `caller_id`. Returns a 6-digit `validation_code`. |
@@ -143,7 +143,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` (server `kolspeak` 1.0.0):
 | `create_topup_link` | Create a prepaid credit checkout link for this account. `amount_usd` defaults to 10 (minimum 10). |
 | `submit_feedback` | Send feedback or report a problem to Kolspeak support. Agents should report unexpected call failures or quality issues with `source: "agent_auto"`. |
 
-`place_hebrew_call` / `place_call` require `to`, `objective`, and `first_message`. Optional: `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 60), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` | `female` | `auto`), `idempotency_key`.
+`place_hebrew_call` / `place_call` require `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 60), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` | `female` | `auto`), `idempotency_key`.
 
 Confirm the destination and objective with the user, and check `estimate_call_cost` before a paid call. Omit `caller_id` to use a Kolspeak-provided number.
 
@@ -151,7 +151,7 @@ Confirm the destination and objective with the user, and check `estimate_call_co
 
 **English**
 
-- Call `050-000-0000` in Hebrew and ask Daniel's clinic whether Thursday morning has an open appointment. Use the Daniel voice. Wait for the result and summarize it.
+- Call `050-000-0000` in Hebrew and ask Daniel's clinic whether Thursday morning has an open appointment. Use the Amit voice. Wait for the result and summarize it.
 - Check my Kolspeak balance, estimate the cost of a 2-minute call to `+972500000000`, then place the call only if I confirm.
 - If a phone menu answers, include this in the objective: אם עונה תפריט קולי, הקש 2 לשירות לקוחות.
 
@@ -175,7 +175,7 @@ curl -sS https://kolspeak.com/v1/calls \
     "to": "+972500000000",
     "first_message": "שלום, זה דניאל. אני מתקשר לתאם תור לשבוע הבא, מתי יש לכם מקום פנוי?",
     "objective": "Confirm an appointment next week, in Hebrew.",
-    "voice": "Daniel",
+    "voice": "Amit",
     "caller_gender": "male",
     "callee_gender": "auto",
     "max_duration_seconds": 180,
@@ -229,7 +229,7 @@ Kolspeak מבצעת שיחות טלפון יוצאות בעברית ישראלי
 - מחיר: `$0.22` לדקה, תשלום מראש, בלי מנוי
 - ניסיון: שיחת ניסיון חינמית אחת של עד 60 שניות לחשבון מאומת
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
-- קולות: `Daniel` (ברירת מחדל לגבר) ו־`Maya` (ברירת מחדל לאישה)
+- קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)
 - מספר מקומי ישראלי מנורמל אוטומטית: `050-000-0000` הופך ל־`+972500000000`
 - תמלולים נשמרים כברירת מחדל. אודיו אבחוני נשמר עד 14 יום. מחיקה מיידית: `DELETE /v1/calls/{call_id}`
 
