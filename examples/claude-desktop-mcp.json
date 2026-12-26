@@ -2,13 +2,7 @@
   "mcpServers": {
     "kolspeak": {
       "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://kolspeak.com/mcp",
-        "--header",
-        "Authorization: Bearer ks_live_YOUR_KEY"
-      ]
+      "args": ["-y", "mcp-remote", "https://kolspeak.com/mcp"]
     }
   }
 }
