@@ -227,7 +227,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` exposes **16 tools**:
 | `check_caller_id_verification` | Confirm that caller ID verification succeeded and bind the number so it can be used as `caller_id`. `set_as_default` defaults to true. Call after the user enters the validation code. |
 | `list_caller_ids` | List verified caller IDs on this account, including which one is the default. Only these numbers may be passed as `caller_id` on `place_call`. |
 | `delete_caller_id` | Remove a verified personal caller ID so it can no longer be used as outbound `caller_id`. Confirm with the user before deleting. `phone_number` must be E.164 and match a number on this account. Idempotent: an already-removed or never-verified number succeeds with `already_removed: true`. Returns `deleted`, `already_removed`, `phone_number`, and `default_caller_id`. |
-| `create_topup_link` | Create a hosted prepaid top-up checkout URL when the balance is low or free trial calls are used up. `amount_usd` defaults to 5 (min 5, max 1000); prefer $5 / $15 / $50 or any custom $5+. Credits never expire and there is no subscription. Returns `checkout_url` for the user to complete payment — never charges automatically. |
+| `create_topup_link` | Create a hosted prepaid top-up checkout URL when the balance is low or free trial calls are used up. `amount_usd` defaults to 10 (min 5, max 1000); prefer $5 / $10 / $50 (Popular $10) or any custom $5+. Credits never expire and there is no subscription. Returns `checkout_url` for the user to complete payment — never charges automatically. |
 | `submit_feedback` | Send feedback or report a call issue to Kolspeak support. Pass `category` (`bug`, `audio_quality`, `billing`, `feature_request`, `other`) and a short technical `message` (5–4000 characters). Optional `call_id` and `source`. |
 
 `place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is not listed in `tools/list`.
@@ -298,7 +298,7 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 | Trial | **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines)**, no credit card required, after Sign in with Google or email verification |
 | Per minute | **$0.07/min USD** while on hold / IVR (before a live human answers), **$0.22/min USD** active conversation once a human answers. Prepaid pay-as-you-go, 1-minute minimum, rounded up to whole minutes |
 | Paid call length | Up to **60 minutes** per paid call, with a "keep waiting?" check-in every 10 minutes while still in an IVR or on hold (`continue_call`) |
-| Top-up | $5 minimum: $5 (22 active min, ~15 calls), $15 (68 active min, ~45 calls, Popular), $50 (227 active min, ~150 calls), or custom $5+ |
+| Top-up | $5 minimum: $5 (22 active min, ~15 calls), $10 (45 active min, ~30 calls, Popular), $50 (227 active min, ~150 calls), or custom $5+ |
 | Credits | Never expire |
 | Own verified caller ID | No extra cost for your own verified `+972` Israeli number (or use a Kolspeak-provided `+972` number) |
 | Subscription | None |
