@@ -9,7 +9,7 @@
 
 Send a destination, an objective, and a Hebrew opening line. Get back status, transcript, summary, outcome, and cost.
 
-Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instinct**, and any MCP-compatible client or REST app.
+Works with **Muse**, **Grok Bot**, **Instinct**, **Duet**, **Dots**, **Claude**, **ChatGPT**, **Cursor**, and any MCP-compatible client or REST app.
 
 - **Website:** [kolspeak.com](https://kolspeak.com)
 - **Remote MCP:** `https://kolspeak.com/mcp` (Streamable HTTP, OAuth 2.1 — no API key required)
@@ -30,6 +30,34 @@ Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instin
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
 - **Transcripts are saved by default** and stay scoped to your account.
 - **Diagnostic audio** is retained internally for up to **14 days**, then deleted automatically. Delete a call's transcript and diagnostic audio immediately with `DELETE /v1/calls/{call_id}` (MCP: `delete_call_content`).
+
+## Copy-Paste Prompt Recipes
+
+Paste any of these into **Muse**, **Grok Bot**, **Instinct**, **Duet**, **Dots**, or any other MCP-compatible agent connected to Kolspeak. Replace the placeholder numbers and names with your own, and confirm the destination and objective before the call is placed.
+
+**1. Wait on hold for Israeli customer service (`1-800`/`1-700`, Hot, Bezeq, banks, Kupat Holim)**
+
+```text
+Using Kolspeak, call [Hot / Bezeq / my bank / my Kupat Holim / 1-800 or 1-700 number] in Hebrew. Navigate the phone menu (IVR) to reach customer service, then wait on hold until a live representative answers. This is a hold call, so set max_duration_seconds to 3600 (up to 60 minutes for paid calls). Hold/IVR time is $0.07/min and active conversation is $0.22/min. When a "keep waiting?" check-in comes back (every 10 minutes on hold), ask me before calling continue_call. Once a representative answers, [explain my issue / ask my question], then report back with the outcome, any reference number, and a short summary.
+```
+
+**2. Book a restaurant or clinic appointment in Hebrew**
+
+```text
+Before calling, confirm with me the place, the date and time window, the number of people (or the type of appointment), and the name to book under. Then use Kolspeak to call [restaurant or clinic name] at [phone number] in Hebrew and book it. If they answer in English or ask for English, switch to English automatically. Report back with the confirmed date, time, and any details they asked for.
+```
+
+**3. Check Israeli store stock or business hours in Hebrew**
+
+```text
+Use Kolspeak to make a quick call to [store name] at [phone number] in Hebrew, from a Kolspeak-provided +972 number or my verified +972 caller ID. Ask whether [item] is in stock and what it costs, and what their opening hours are today. If they answer in English, continue in English. Report back with availability, price, and hours.
+```
+
+**4. Hebrew prompt example**
+
+```text
+תתקשר ל[שם העסק או מספר הטלפון] בעברית, נווט בתפריט הקולי, המתן לנציג ודווח לי בחזרה מה נאמר ומה סוכם.
+```
 
 ## Quickstart (recommended: OAuth 2.1, no API key)
 

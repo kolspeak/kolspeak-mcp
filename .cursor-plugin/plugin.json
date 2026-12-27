@@ -1,0 +1,23 @@
+{
+  "name": "kolspeak",
+  "displayName": "Kolspeak",
+  "description": "Outbound phone calls in natural spoken Israeli Hebrew with automatic English fallback. 16 MCP tools, 3 free calls (2-3 min), $0.07/min hold/IVR + $0.22/min active conversation.",
+  "version": "1.0.3",
+  "author": {
+    "name": "Kolspeak",
+    "email": "hello@kolspeak.com"
+  },
+  "homepage": "https://kolspeak.com",
+  "repository": "https://github.com/kolspeak/kolspeak-mcp",
+  "license": "MIT",
+  "logo": "https://kolspeak.com/icon-192.png",
+  "keywords": [
+    "hebrew",
+    "phone-calls",
+    "israel",
+    "voice",
+    "ivr",
+    "mcp"
+  ],
+  "mcpServers": ".mcp.json"
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kolspeak": {
+      "type": "http",
+      "url": "https://kolspeak.com/mcp"
+    }
+  }
+}
