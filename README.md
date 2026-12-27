@@ -18,7 +18,7 @@ Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **C
 - **Natural spoken Israeli Hebrew**, with seamless switching to English if the callee speaks or requests English.
 - **Remote MCP server** at `https://kolspeak.com/mcp`. **Recommended:** connect with **OAuth 2.1** — no API key needed. `Authorization: Bearer ks_live_...` API keys remain available for REST or clients without MCP OAuth.
 - **Prepaid `$0.22/min` USD**, 1-minute minimum, rounded up to whole minutes. **No subscription.**
-- **1 free 60-second trial call — no credit card required** (for verified accounts; Sign in with Google or email verification).
+- **3 free calls (up to 90s each) — no credit card required** (for verified accounts; Sign in with Google or email verification).
 - **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
@@ -32,7 +32,7 @@ Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **C
    - `https://kolspeak.com/.well-known/oauth-protected-resource`
    - `https://kolspeak.com/.well-known/oauth-authorization-server`
 3. The client registers at `/oauth/register` and opens `/oauth/authorize`, where you **Sign in with Google or with a 6-digit email code**, then approve access.
-4. Ask your agent to place a Hebrew call. New verified accounts get **1 free 60-second test call — no credit card required**.
+4. Ask your agent to place a Hebrew call. New verified accounts get **3 free calls (up to 90s each) — no credit card required**.
 
 OAuth access tokens use the `ks_oat_` prefix. Do not ask users to create an API key manually if the client supports remote MCP + OAuth 2.1.
 
@@ -152,7 +152,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` (server `kolspeak` 1.0.0) expose
 
 | Tool | Description |
 | --- | --- |
-| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; free 60-second trial available). Switches to English if the callee speaks or requests English. |
+| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls, up to 90s each, available). Switches to English if the callee speaks or requests English. |
 | `get_call_status` | Get status, duration, cost, summary, outcome, and transcript status for a call. |
 | `get_call_transcript` | Get the Hebrew transcript turns for a call. DTMF keypresses appear as assistant turns whose text begins with `[DTMF]`. |
 | `wait_for_call` | Wait until a call reaches a terminal status, then return status, transcript, summary, duration, and cost in one response (holds up to ~22 seconds per request; retry if it times out). |
@@ -164,12 +164,12 @@ Live `tools/list` on `https://kolspeak.com/mcp` (server `kolspeak` 1.0.0) expose
 | `start_caller_id_verification` | Start verifying the user's own phone number so outbound calls can present it as `caller_id`. Returns a 6-digit `validation_code`. |
 | `check_caller_id_verification` | Confirm that the user completed phone verification and bind the number to this account. |
 | `list_caller_ids` | List verified caller IDs bound to this account and which one is default. |
-| `create_topup_link` | Create a prepaid credit checkout link for this account. `amount_usd` defaults to 10 (minimum 10). |
+| `create_topup_link` | Create a prepaid credit checkout link for this account. `amount_usd` defaults to 5 (minimum 5). |
 | `submit_feedback` | Send feedback or report a call issue to Kolspeak support when troubleshooting or requested. |
 
 `place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is no longer listed in `tools/list`.
 
-`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 60), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` | `female` | `auto`), `idempotency_key`.
+`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 90), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` | `female` | `auto`), `idempotency_key`.
 
 Confirm the destination and objective with the user, and check `estimate_call_cost` before a paid call. Omit `caller_id` to use a Kolspeak-provided number.
 
@@ -233,8 +233,8 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 | Item | Price |
 | --- | --- |
 | Per minute | $0.22 USD, 1-minute minimum, rounded up to whole minutes |
-| Trial | 1 free 60-second call after Sign in with Google or email verification |
-| Top-up | $10 (45 min), $25 (113 min), $50 (227 min), or custom $10+ |
+| Trial | 3 free calls (up to 90s each) after Sign in with Google or email verification — no credit card required |
+| Top-up | $5 (22 min, ~15 calls), $15 (68 min, ~45 calls, Popular), $50 (227 min, ~150 calls), or custom $5+ |
 | Own verified caller ID | No extra cost |
 | Subscription | None |
 
@@ -259,7 +259,7 @@ Kolspeak מבצעת שיחות טלפון יוצאות בעברית ישראלי
 - שרת MCP מרוחק: `https://kolspeak.com/mcp` — **מומלץ:** התחברות עם OAuth 2.1, בלי מפתח API
 - REST: `https://kolspeak.com/v1/calls`
 - מחיר: `$0.22` לדקה, תשלום מראש, בלי מנוי
-- ניסיון: שיחת ניסיון חינמית אחת של עד 60 שניות לחשבון מאומת, בלי כרטיס אשראי
+- ניסיון: 3 שיחות חינם (עד 90 שניות לכל שיחה) — ללא כרטיס אשראי, לחשבון מאומת
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
 - קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)
 - מספר מקומי ישראלי מנורמל אוטומטית: `050-000-0000` הופך ל־`+972500000000`
