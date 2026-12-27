@@ -3,22 +3,27 @@
 [![Official MCP Registry](https://img.shields.io/badge/Official%20MCP%20Registry-io.github.kolspeak%2Fkolspeak-blue)](https://registry.modelcontextprotocol.io/?q=io.github.kolspeak%2Fkolspeak)
 [![Glama](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/kolspeak/kolspeak-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Kolspeak places outbound phone calls in natural spoken Israeli Hebrew for AI agents. Send a destination, an objective, and a Hebrew opening line. Get back status, transcript, summary, and outcome.
+**Kolspeak is a remote MCP server for outbound phone calls in natural spoken Israeli Hebrew**, with automatic fallback to English when the person answers in English or asks for it. AI agents use it to call Israeli businesses, restaurants, clinics, and people, navigate Hebrew or English phone menus (IVR) with touch-tone keys, and present either a Kolspeak-provided number or the user's own verified caller ID. Connect over Streamable HTTP with OAuth 2.1 at `https://kolspeak.com/mcp` — no API key required.
 
-Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **ChatGPT (Dots)**, **Cursor**, and any MCP-compatible client or REST app.
+Send a destination, an objective, and a Hebrew opening line. Get back status, transcript, summary, outcome, and cost.
+
+Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instinct**, and any MCP-compatible client or REST app.
 
 - **Website:** [kolspeak.com](https://kolspeak.com)
 - **Remote MCP:** `https://kolspeak.com/mcp` (Streamable HTTP, OAuth 2.1 — no API key required)
 - **REST API:** `https://kolspeak.com/v1`
+- **MCP setup guide:** [MCP Hebrew phone calls](https://kolspeak.com/mcp-hebrew-phone-calls) · [שיחות טלפון בעברית עם MCP](https://kolspeak.com/he/mcp-hebrew-phone-calls)
 - **Contact:** [hello@kolspeak.com](mailto:hello@kolspeak.com) · [support@kolspeak.com](mailto:support@kolspeak.com)
 
 ## Why Kolspeak
 
 - **Natural spoken Israeli Hebrew**, with seamless switching to English if the callee speaks or requests English.
+- **IVR navigation:** during a live call, the voice agent listens to Hebrew or English phone menus and presses the right touch-tone keys (0–9, `*`, `#`) based on the call objective. Optionally add a routing hint in `objective`, for example `אם עונה תפריט קולי, הקש 2 לשירות לקוחות`. Keypresses appear in the transcript as assistant turns whose text begins with `[DTMF]`.
 - **Remote MCP server** at `https://kolspeak.com/mcp`. **Recommended:** connect with **OAuth 2.1** — no API key needed. `Authorization: Bearer ks_live_...` API keys remain available for REST or clients without MCP OAuth.
-- **Prepaid `$0.22/min` USD**, 1-minute minimum, rounded up to whole minutes. **No subscription.**
-- **3 free calls (up to 90s each) — no credit card required** (for verified accounts; Sign in with Google or email verification).
+- **3 free calls (up to 90 seconds each) — no credit card required** (for verified accounts; Sign in with Google or email verification).
+- **Flat `$0.22/min` USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes. **No subscription. Credits never expire.**
 - **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
@@ -32,11 +37,13 @@ Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **C
    - `https://kolspeak.com/.well-known/oauth-protected-resource`
    - `https://kolspeak.com/.well-known/oauth-authorization-server`
 3. The client registers at `/oauth/register` and opens `/oauth/authorize`, where you **Sign in with Google or with a 6-digit email code**, then approve access.
-4. Ask your agent to place a Hebrew call. New verified accounts get **3 free calls (up to 90s each) — no credit card required**.
+4. Ask your agent to place a Hebrew call. New verified accounts get **3 free calls (up to 90 seconds each) — no credit card required**.
 
 OAuth access tokens use the `ks_oat_` prefix. Do not ask users to create an API key manually if the client supports remote MCP + OAuth 2.1.
 
 ## MCP setup
+
+Endpoint for every client: `https://kolspeak.com/mcp` (Streamable HTTP). Authentication: **OAuth 2.1**.
 
 ### Cursor
 
@@ -54,9 +61,9 @@ Copy [`examples/cursor-mcp.json`](examples/cursor-mcp.json) to `.cursor/mcp.json
 
 Cursor prompts you to sign in with OAuth 2.1 the first time it connects.
 
-### Claude Desktop
+### Claude
 
-Copy [`examples/claude-desktop-mcp.json`](examples/claude-desktop-mcp.json) into Claude Desktop's MCP config (`claude_desktop_config.json`). Claude Desktop launches local stdio servers, so this uses the `mcp-remote` bridge to reach the remote Streamable HTTP endpoint. With no `Authorization` header, `mcp-remote` opens the OAuth 2.1 sign-in in your browser:
+**Claude Desktop.** Copy [`examples/claude-desktop-mcp.json`](examples/claude-desktop-mcp.json) into Claude Desktop's MCP config (`claude_desktop_config.json`). Claude Desktop launches local stdio servers, so this uses the `mcp-remote` bridge to reach the remote Streamable HTTP endpoint. With no `Authorization` header, `mcp-remote` opens the OAuth 2.1 sign-in in your browser:
 
 ```json
 {
@@ -71,7 +78,7 @@ Copy [`examples/claude-desktop-mcp.json`](examples/claude-desktop-mcp.json) into
 
 If your Claude Desktop build supports remote custom connectors, you can instead add `https://kolspeak.com/mcp` as a connector and sign in with OAuth 2.1.
 
-### Claude Code
+**Claude Code:**
 
 ```bash
 claude mcp add --transport http kolspeak https://kolspeak.com/mcp
@@ -90,22 +97,47 @@ Then run `/mcp` inside Claude Code and choose **Authenticate** to sign in with O
 }
 ```
 
-### Muse, Grok Bot, Instinct, ChatGPT (Dots), and Claude (Duet)
+**Claude (Duet):** add Kolspeak as a remote MCP connector with URL `https://kolspeak.com/mcp` and OAuth 2.1.
+
+### ChatGPT
+
+Add Kolspeak as a custom / remote MCP connector in ChatGPT:
+
+- **URL:** `https://kolspeak.com/mcp`
+- **Authentication:** OAuth 2.1 (Sign in with Google or a 6-digit email code). No API key needed.
+
+The same remote URL works for ChatGPT (Dots).
+
+### Grok Bot / Muse
 
 Add Kolspeak as a remote MCP connector:
 
 - **URL:** `https://kolspeak.com/mcp`
 - **Auth:** OAuth 2.1 (Sign in with Google or a 6-digit email code). No API key needed.
 
-In your agent's MCP or connector settings, add a remote (custom) MCP server with the URL above, then sign in with OAuth 2.1. The same remote URL works in ChatGPT and Grok.
-
 Copy-paste prompts:
 
-- **Instinct:** `Connect to Kolspeak's MCP server at https://kolspeak.com/mcp and send me the sign-in link.`
+- **Grok Bot:** `Connect to Kolspeak's remote MCP server at https://kolspeak.com/mcp via OAuth 2.1 and place a Hebrew phone call to [business].`
 - **Muse:** `Connect to Kolspeak at https://kolspeak.com/mcp (supports stateless tools/call after OAuth) and call [business] in Hebrew...`
+- **Instinct:** `Connect to Kolspeak's MCP server at https://kolspeak.com/mcp and send me the sign-in link.`
 - **Any agent:** `Read https://kolspeak.com/llms.txt and connect the remote MCP server https://kolspeak.com/mcp via OAuth 2.1 (Sign in with Google or email in one click, no API key needed) so you can place phone calls in Hebrew.`
 
-### Streamable HTTP and stateless `tools/call`
+### Generic Streamable HTTP MCP clients
+
+Any client that supports remote Streamable HTTP MCP servers can use:
+
+```json
+{
+  "mcpServers": {
+    "kolspeak": {
+      "type": "http",
+      "url": "https://kolspeak.com/mcp"
+    }
+  }
+}
+```
+
+Then complete the OAuth 2.1 sign-in. Clients that only launch local stdio servers can bridge with `npx -y mcp-remote https://kolspeak.com/mcp`.
 
 `POST https://kolspeak.com/mcp` accepts a **stateless single-request `tools/call`**: send `MCP-Protocol-Version` plus `Authorization: Bearer` (`ks_oat_` OAuth token or `ks_live_` key) on each request. There is **no need to repeat `initialize` + `notifications/initialized`** on every request, and no session header is required. This matters for agent sandboxes that ask the user to approve every HTTP request: one tool call becomes one request instead of three.
 
@@ -148,28 +180,29 @@ Prefer an environment variable or the client's secret store instead of committin
 
 ## MCP tools
 
-Live `tools/list` on `https://kolspeak.com/mcp` (server `kolspeak` 1.0.0) exposes **14 tools**:
+Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
 
 | Tool | Description |
 | --- | --- |
-| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls, up to 90s each, available). Switches to English if the callee speaks or requests English. |
-| `get_call_status` | Get status, duration, cost, summary, outcome, and transcript status for a call. |
-| `get_call_transcript` | Get the Hebrew transcript turns for a call. DTMF keypresses appear as assistant turns whose text begins with `[DTMF]`. |
-| `wait_for_call` | Wait until a call reaches a terminal status, then return status, transcript, summary, duration, and cost in one response (holds up to ~22 seconds per request; retry if it times out). |
-| `stop_call` | Hang up / terminate an active call mid-flight. Idempotent if the call already ended. |
-| `list_calls` | List recent calls on this account. Optional `limit` and `status` filter. |
-| `get_balance` | Get prepaid USD balance, reserved credit, and free-trial status. |
-| `delete_call_content` | Delete a finished call's transcript, summary, and diagnostic audio immediately. Billing metadata stays on the account. |
-| `estimate_call_cost` | Estimate prepaid cost at $0.22 per minute, rounded up to whole minutes. Check this before placing a paid call. |
-| `start_caller_id_verification` | Start verifying the user's own phone number so outbound calls can present it as `caller_id`. Returns a 6-digit `validation_code`. |
-| `check_caller_id_verification` | Confirm that the user completed phone verification and bind the number to this account. |
-| `list_caller_ids` | List verified caller IDs bound to this account and which one is default. |
-| `create_topup_link` | Create a prepaid credit checkout link for this account. `amount_usd` defaults to 5 (minimum 5). |
-| `submit_feedback` | Send feedback or report a call issue to Kolspeak support when troubleshooting or requested. |
+| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls up to 90s each available). Switches to English if the callee speaks or requests English. Confirm the destination and objective with the user, and check `estimate_call_cost` first. Before dialing a business or restaurant, confirm the key details (for a restaurant: name, city, date, time, party size, reservation name, seating preference; for a store: name or branch and the exact item). Optional `voice`, `caller_gender`, and `callee_gender` (`male` / `female` / `auto`). Returns `id` and `call_id`; then `wait_for_call` (or poll `get_call_status`). Pass `idempotency_key` to make retries safe. |
+| `get_call_status` | Non-blocking instant snapshot of an in-progress or completed call: current or final status, `duration_seconds`, `outcome`, `cost_usd`, `summary`, and `transcript_status` (`pending` / `processing` / `ready` / `unavailable`). Use `wait_for_call` instead when waiting for a live call to finish, and `get_call_transcript` for the full turn-by-turn dialogue. |
+| `get_call_transcript` | Full turn-by-turn Hebrew/English transcript and DTMF log for a call, typically after it finishes, plus summary and outcome. DTMF keypresses appear as assistant turns starting with `[DTMF]`. Use `wait_for_call` first to wait for completion, or `get_call_status` if you only need status or cost. If `transcript_status` is `processing`, wait and retry. |
+| `wait_for_call` | Default choice right after `place_call`: waits server-side until the call reaches a terminal status (and, for answered calls, transcript and summary) or the wait budget times out, then returns final status, outcome, duration, cost, summary, and a transcript preview. Holds up to about 22 seconds per request; on timeout it returns `completed: false`, `timed_out: true` — retry until `completed: true`. |
+| `stop_call` | Hang up an active call early. Idempotent: returns `already_ended: true` if the call already finished; otherwise `stopped: true` with status `canceled`. |
+| `list_calls` | Browse recent call history to find a past `call_id` or filter by status. Optional `limit` defaults to 50 (max 100). Optional `status`: `queued`, `ringing`, `in_progress`, `completed`, `busy`, `failed`, `no_answer`, `canceled`. |
+| `get_balance` | Check prepaid USD credit and free-trial allowance before placing calls, or when the user asks about remaining balance or trial calls. Returns `balance_usd`, `reserved_usd`, `available_usd`, trial counters, `price_per_minute_usd`, and optionally `agent_next_step`. |
+| `delete_call_content` | Permanently delete a finished call's transcript, summary, and audio while keeping billing metadata. Retry later if the call is still in progress. |
+| `estimate_call_cost` | Estimate prepaid call cost at the flat $0.22/min rate before placing a paid call. Minutes are rounded up to whole minutes with a 1-minute minimum. |
+| `start_caller_id_verification` | Start verifying the user's own phone number so it can be passed as `caller_id` on `place_call`. Returns `validation_code` and instructions; the user enters the code on the verification call keypad, then call `check_caller_id_verification`. No extra cost. |
+| `check_caller_id_verification` | Confirm that caller ID verification succeeded and bind the number so it can be used as `caller_id`. `set_as_default` defaults to true. Call after the user enters the validation code. |
+| `list_caller_ids` | List verified caller IDs on this account, including which one is the default. Only these numbers may be passed as `caller_id` on `place_call`. |
+| `delete_caller_id` | Remove a verified personal caller ID so it can no longer be used as outbound `caller_id`. Confirm with the user before deleting. `phone_number` must be E.164 and match a number on this account. Idempotent: an already-removed or never-verified number succeeds with `already_removed: true`. Returns `deleted`, `already_removed`, `phone_number`, and `default_caller_id`. |
+| `create_topup_link` | Create a hosted prepaid top-up checkout URL when the balance is low or free trial calls are used up. `amount_usd` defaults to 5 (min 5, max 1000); prefer $5 / $15 / $50 or any custom $5+. Credits never expire and there is no subscription. Returns `checkout_url` for the user to complete payment — never charges automatically. |
+| `submit_feedback` | Send feedback or report a call issue to Kolspeak support. Pass `category` (`bug`, `audio_quality`, `billing`, `feature_request`, `other`) and a short technical `message` (5–4000 characters). Optional `call_id` and `source`. |
 
-`place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is no longer listed in `tools/list`.
+`place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is not listed in `tools/list`.
 
-`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 90), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` | `female` | `auto`), `idempotency_key`.
+`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 90), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` / `female` / `auto`), `idempotency_key`.
 
 Confirm the destination and objective with the user, and check `estimate_call_cost` before a paid call. Omit `caller_id` to use a Kolspeak-provided number.
 
@@ -232,33 +265,41 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 
 | Item | Price |
 | --- | --- |
-| Per minute | $0.22 USD, 1-minute minimum, rounded up to whole minutes |
-| Trial | 3 free calls (up to 90s each) after Sign in with Google or email verification — no credit card required |
+| Trial | **3 free calls (up to 90 seconds each)**, no credit card required, after Sign in with Google or email verification |
+| Per minute | Flat **$0.22/min USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes |
 | Top-up | $5 (22 min, ~15 calls), $15 (68 min, ~45 calls, Popular), $50 (227 min, ~150 calls), or custom $5+ |
-| Own verified caller ID | No extra cost |
+| Credits | Never expire |
+| Own verified caller ID | No extra cost (or use a Kolspeak-provided number) |
 | Subscription | None |
 
-## Links
+## Guides & Resources
 
-- [kolspeak.com](https://kolspeak.com)
-- [Kolspeak בעברית](https://kolspeak.com/he)
+- [MCP Hebrew phone calls (EN)](https://kolspeak.com/mcp-hebrew-phone-calls) — connect Claude, ChatGPT, Cursor, Grok Bot, and Muse over OAuth 2.1
+- [שיחות טלפון בעברית עם MCP (HE)](https://kolspeak.com/he/mcp-hebrew-phone-calls)
+- [Call Israeli businesses with AI (EN)](https://kolspeak.com/call-israeli-businesses) — restaurants, clinics, shops, and support lines in spoken Israeli Hebrew
+- [שיחות לעסקים בישראל (HE)](https://kolspeak.com/he/call-israeli-businesses)
+- [Caller ID for Israel (EN)](https://kolspeak.com/caller-id-israel) — verified personal caller ID at no extra cost, or a Kolspeak-provided +972 number
+- [מספר מתקשר לישראל (HE)](https://kolspeak.com/he/caller-id-israel)
 - [Docs](https://kolspeak.com/docs)
-- [Hebrew Voice AI](https://kolspeak.com/hebrew)
-- [Blog & Guides](https://kolspeak.com/blog)
-- [FAQ](https://kolspeak.com/faq)
-- [Pricing](https://kolspeak.com/pricing)
 - [llms.txt](https://kolspeak.com/llms.txt)
+- [llms-full.txt](https://kolspeak.com/llms-full.txt)
 - [OpenAPI](https://kolspeak.com/openapi.json)
+- [Pricing](https://kolspeak.com/pricing)
+- [FAQ](https://kolspeak.com/faq)
+- [Hebrew Voice AI](https://kolspeak.com/hebrew)
+- [Kolspeak בעברית](https://kolspeak.com/he)
+- [Blog & Guides](https://kolspeak.com/blog)
 - [MCP Registry server.json](https://kolspeak.com/.well-known/mcp/server.json)
-- [hello@kolspeak.com](mailto:hello@kolspeak.com)
+- [kolspeak.com](https://kolspeak.com)
+- [hello@kolspeak.com](mailto:hello@kolspeak.com) · [support@kolspeak.com](mailto:support@kolspeak.com)
 
 ## עברית — התחלה מהירה
 
-Kolspeak מבצעת שיחות טלפון יוצאות בעברית ישראלית מדוברת בשביל סוכני AI. שולחים מספר יעד, מטרה ומשפט פתיחה בעברית, ומקבלים סטטוס, תמלול, סיכום, תוצאה ועלות.
+Kolspeak הוא שרת MCP מרוחק לשיחות טלפון יוצאות בעברית ישראלית מדוברת בשביל סוכני AI, עם מעבר אוטומטי לאנגלית אם הצד השני מדבר או מבקש אנגלית. שולחים מספר יעד, מטרה ומשפט פתיחה בעברית, ומקבלים סטטוס, תמלול, סיכום, תוצאה ועלות. הסוכן גם מנווט בתפריטים קוליים (IVR) ומקיש את המקשים המתאימים.
 
 - שרת MCP מרוחק: `https://kolspeak.com/mcp` — **מומלץ:** התחברות עם OAuth 2.1, בלי מפתח API
 - REST: `https://kolspeak.com/v1/calls`
-- מחיר: `$0.22` לדקה, תשלום מראש, בלי מנוי
+- מחיר: `$0.22` לדקה, תשלום לפי שימוש, בלי מנוי, והקרדיט לא פג
 - ניסיון: 3 שיחות חינם (עד 90 שניות לכל שיחה) — ללא כרטיס אשראי, לחשבון מאומת
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
 - קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)
@@ -281,7 +322,12 @@ Kolspeak מבצעת שיחות טלפון יוצאות בעברית ישראלי
 
 דוגמה לסוכן: "תתקשר ל־050-000-0000 בעברית ותשאל אם יש תור פנוי ביום חמישי בבוקר."
 
-דף בעברית: [kolspeak.com/he](https://kolspeak.com/he)
+מדריכים בעברית:
+
+- [שיחות טלפון בעברית עם MCP](https://kolspeak.com/he/mcp-hebrew-phone-calls)
+- [שיחות לעסקים בישראל](https://kolspeak.com/he/call-israeli-businesses)
+- [מספר מתקשר לישראל](https://kolspeak.com/he/caller-id-israel)
+- [kolspeak.com/he](https://kolspeak.com/he)
 
 שאלות: [hello@kolspeak.com](mailto:hello@kolspeak.com) · תמיכה: [support@kolspeak.com](mailto:support@kolspeak.com)
 
