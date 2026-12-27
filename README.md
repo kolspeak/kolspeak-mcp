@@ -22,7 +22,7 @@ Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instin
 - **Natural spoken Israeli Hebrew**, with seamless switching to English if the callee speaks or requests English.
 - **IVR navigation:** during a live call, the voice agent listens to Hebrew or English phone menus and presses the right touch-tone keys (0–9, `*`, `#`) based on the call objective. Optionally add a routing hint in `objective`, for example `אם עונה תפריט קולי, הקש 2 לשירות לקוחות`. Keypresses appear in the transcript as assistant turns whose text begins with `[DTMF]`.
 - **Remote MCP server** at `https://kolspeak.com/mcp`. **Recommended:** connect with **OAuth 2.1** — no API key needed. `Authorization: Bearer ks_live_...` API keys remain available for REST or clients without MCP OAuth.
-- **3 free calls (up to 90 seconds each) — no credit card required** (for verified accounts; Sign in with Google or email verification).
+- **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines) — no credit card required** (for verified accounts; Sign in with Google or email verification).
 - **Flat `$0.22/min` USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes. **No subscription. Credits never expire.**
 - **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
@@ -37,7 +37,7 @@ Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instin
    - `https://kolspeak.com/.well-known/oauth-protected-resource`
    - `https://kolspeak.com/.well-known/oauth-authorization-server`
 3. The client registers at `/oauth/register` and opens `/oauth/authorize`, where you **Sign in with Google or with a 6-digit email code**, then approve access.
-4. Ask your agent to place a Hebrew call. New verified accounts get **3 free calls (up to 90 seconds each) — no credit card required**.
+4. Ask your agent to place a Hebrew call. New verified accounts get **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines) — no credit card required**.
 
 OAuth access tokens use the `ks_oat_` prefix. Do not ask users to create an API key manually if the client supports remote MCP + OAuth 2.1.
 
@@ -184,7 +184,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
 
 | Tool | Description |
 | --- | --- |
-| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls up to 90s each available). Switches to English if the callee speaks or requests English. Confirm the destination and objective with the user, and check `estimate_call_cost` first. Before dialing a business or restaurant, confirm the key details (for a restaurant: name, city, date, time, party size, reservation name, seating preference; for a store: name or branch and the exact item). Optional `voice`, `caller_gender`, and `callee_gender` (`male` / `female` / `auto`). Returns `id` and `call_id`; then `wait_for_call` (or poll `get_call_status`). Pass `idempotency_key` to make retries safe. |
+| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls available, up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines). Switches to English if the callee speaks or requests English. Confirm the destination and objective with the user, and check `estimate_call_cost` first. Before dialing a business or restaurant, confirm the key details (for a restaurant: name, city, date, time, party size, reservation name, seating preference; for a store: name or branch and the exact item). Optional `voice`, `caller_gender`, and `callee_gender` (`male` / `female` / `auto`). Returns `id` and `call_id`; then `wait_for_call` (or poll `get_call_status`). Pass `idempotency_key` to make retries safe. |
 | `get_call_status` | Non-blocking instant snapshot of an in-progress or completed call: current or final status, `duration_seconds`, `outcome`, `cost_usd`, `summary`, and `transcript_status` (`pending` / `processing` / `ready` / `unavailable`). Use `wait_for_call` instead when waiting for a live call to finish, and `get_call_transcript` for the full turn-by-turn dialogue. |
 | `get_call_transcript` | Full turn-by-turn Hebrew/English transcript and DTMF log for a call, typically after it finishes, plus summary and outcome. DTMF keypresses appear as assistant turns starting with `[DTMF]`. Use `wait_for_call` first to wait for completion, or `get_call_status` if you only need status or cost. If `transcript_status` is `processing`, wait and retry. |
 | `wait_for_call` | Default choice right after `place_call`: waits server-side until the call reaches a terminal status (and, for answered calls, transcript and summary) or the wait budget times out, then returns final status, outcome, duration, cost, summary, and a transcript preview. Holds up to about 22 seconds per request; on timeout it returns `completed: false`, `timed_out: true` — retry until `completed: true`. |
@@ -202,7 +202,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
 
 `place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is not listed in `tools/list`.
 
-`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 90), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` / `female` / `auto`), `idempotency_key`.
+`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 120, or 180 for Israeli `1-800`/`1-700`/`1-599` business/IVR lines), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` / `female` / `auto`), `idempotency_key`. The `to` number accepts local Israeli formats, including `1-800`/`1-700`/`1-599` business lines, which auto-normalize to `+972…`.
 
 Confirm the destination and objective with the user, and check `estimate_call_cost` before a paid call. Omit `caller_id` to use a Kolspeak-provided number.
 
@@ -265,7 +265,7 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 
 | Item | Price |
 | --- | --- |
-| Trial | **3 free calls (up to 90 seconds each)**, no credit card required, after Sign in with Google or email verification |
+| Trial | **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines)**, no credit card required, after Sign in with Google or email verification |
 | Per minute | Flat **$0.22/min USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes |
 | Top-up | $5 (22 min, ~15 calls), $15 (68 min, ~45 calls, Popular), $50 (227 min, ~150 calls), or custom $5+ |
 | Credits | Never expire |
@@ -300,7 +300,7 @@ Kolspeak הוא שרת MCP מרוחק לשיחות טלפון יוצאות בע�
 - שרת MCP מרוחק: `https://kolspeak.com/mcp` — **מומלץ:** התחברות עם OAuth 2.1, בלי מפתח API
 - REST: `https://kolspeak.com/v1/calls`
 - מחיר: `$0.22` לדקה, תשלום לפי שימוש, בלי מנוי, והקרדיט לא פג
-- ניסיון: 3 שיחות חינם (עד 90 שניות לכל שיחה) — ללא כרטיס אשראי, לחשבון מאומת
+- ניסיון: 3 שיחות חינם (עד 2 דקות לכל שיחה, או עד 3 דקות לקווי שירות ישראליים 1-800/1-700/1-599) — ללא כרטיס אשראי, לחשבון מאומת
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
 - קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)
 - מספר מקומי ישראלי מנורמל אוטומטית: `050-000-0000` הופך ל־`+972500000000`
