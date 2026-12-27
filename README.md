@@ -1,5 +1,9 @@
 # Kolspeak — Hebrew Phone Calls for AI Agents (MCP Server & REST API)
 
+[![Official MCP Registry](https://img.shields.io/badge/Official%20MCP%20Registry-io.github.kolspeak%2Fkolspeak-blue)](https://registry.modelcontextprotocol.io/?q=io.github.kolspeak%2Fkolspeak)
+[![Glama](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/kolspeak/kolspeak-mcp)
+
 Kolspeak places outbound phone calls in natural spoken Israeli Hebrew for AI agents. Send a destination, an objective, and a Hebrew opening line. Get back status, transcript, summary, and outcome.
 
 Kolspeak works with **Muse**, **Grok Bot**, **Instinct**, **Claude (Duet)**, **ChatGPT (Dots)**, **Cursor**, and any MCP-compatible client or REST app.
