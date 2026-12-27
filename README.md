@@ -23,8 +23,9 @@ Works with **Claude**, **ChatGPT**, **Cursor**, **Grok Bot**, **Muse**, **Instin
 - **IVR navigation:** during a live call, the voice agent listens to Hebrew or English phone menus and presses the right touch-tone keys (0–9, `*`, `#`) based on the call objective. Optionally add a routing hint in `objective`, for example `אם עונה תפריט קולי, הקש 2 לשירות לקוחות`. Keypresses appear in the transcript as assistant turns whose text begins with `[DTMF]`.
 - **Remote MCP server** at `https://kolspeak.com/mcp`. **Recommended:** connect with **OAuth 2.1** — no API key needed. `Authorization: Bearer ks_live_...` API keys remain available for REST or clients without MCP OAuth.
 - **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines) — no credit card required** (for verified accounts; Sign in with Google or email verification).
-- **Flat `$0.22/min` USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes. **No subscription. Credits never expire.**
-- **Caller ID:** use a Kolspeak-provided number with no setup, or verify your own number and use it as `caller_id` at **no extra cost**.
+- **`$0.07/min` USD while waiting on hold / IVR** (before a live human answers), **`$0.22/min` USD for active conversation** once a human answers. Prepaid pay-as-you-go, 1-minute minimum, rounded up to whole minutes. **`$5` minimum top-up. No subscription. Credits never expire.**
+- **Caller ID:** use a Kolspeak-provided `+972` number with no setup, or verify your own `+972` Israeli number and use it as `caller_id` at **no extra cost**.
+- **Paid calls up to 60 minutes** (`max_duration_seconds` up to 3600), billed through rolling credit leases. While a paid call is still in an IVR or on hold, a **"keep waiting?" check-in** happens every 10 minutes: `wait_for_call` returns `checkpoint: "awaiting_continue_confirmation"`, and the agent asks the user, then calls `continue_call` (optionally with `allow_long_wait: true` to skip further check-ins for the rest of that call). Pass `allow_long_wait: true` on `place_call` to skip check-ins from the start.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
 - **Transcripts are saved by default** and stay scoped to your account.
@@ -180,19 +181,20 @@ Prefer an environment variable or the client's secret store instead of committin
 
 ## MCP tools
 
-Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
+Live `tools/list` on `https://kolspeak.com/mcp` exposes **16 tools**:
 
 | Tool | Description |
 | --- | --- |
-| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.22/min USD; 3 free calls available, up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines). Switches to English if the callee speaks or requests English. Confirm the destination and objective with the user, and check `estimate_call_cost` first. Before dialing a business or restaurant, confirm the key details (for a restaurant: name, city, date, time, party size, reservation name, seating preference; for a store: name or branch and the exact item). Optional `voice`, `caller_gender`, and `callee_gender` (`male` / `female` / `auto`). Returns `id` and `call_id`; then `wait_for_call` (or poll `get_call_status`). Pass `idempotency_key` to make retries safe. |
+| `place_call` | Place an outbound phone call in native Israeli Hebrew ($0.07/min hold/IVR + $0.22/min active talk; 3 free calls available, up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines). Switches to English if the callee speaks or requests English. Confirm the destination and objective with the user, and check `estimate_call_cost` first. Before dialing a business or restaurant, confirm the key details (for a restaurant: name, city, date, time, party size, reservation name, seating preference; for a store: name or branch and the exact item). Optional `voice`, `caller_gender`, and `callee_gender` (`male` / `female` / `auto`). Returns `id` and `call_id`; then `wait_for_call` (or poll `get_call_status`). Pass `idempotency_key` to make retries safe. |
 | `get_call_status` | Non-blocking instant snapshot of an in-progress or completed call: current or final status, `duration_seconds`, `outcome`, `cost_usd`, `summary`, and `transcript_status` (`pending` / `processing` / `ready` / `unavailable`). Use `wait_for_call` instead when waiting for a live call to finish, and `get_call_transcript` for the full turn-by-turn dialogue. |
 | `get_call_transcript` | Full turn-by-turn Hebrew/English transcript and DTMF log for a call, typically after it finishes, plus summary and outcome. DTMF keypresses appear as assistant turns starting with `[DTMF]`. Use `wait_for_call` first to wait for completion, or `get_call_status` if you only need status or cost. If `transcript_status` is `processing`, wait and retry. |
 | `wait_for_call` | Default choice right after `place_call`: waits server-side until the call reaches a terminal status (and, for answered calls, transcript and summary) or the wait budget times out, then returns final status, outcome, duration, cost, summary, and a transcript preview. Holds up to about 22 seconds per request; on timeout it returns `completed: false`, `timed_out: true` — retry until `completed: true`. |
+| `continue_call` | Confirm that the user wants to keep waiting after an IVR/hold check-in. Call it when `wait_for_call` returns `checkpoint: "awaiting_continue_confirmation"`. Optional `allow_long_wait: true` skips further check-ins for the rest of that call.
 | `stop_call` | Hang up an active call early. Idempotent: returns `already_ended: true` if the call already finished; otherwise `stopped: true` with status `canceled`. |
 | `list_calls` | Browse recent call history to find a past `call_id` or filter by status. Optional `limit` defaults to 50 (max 100). Optional `status`: `queued`, `ringing`, `in_progress`, `completed`, `busy`, `failed`, `no_answer`, `canceled`. |
 | `get_balance` | Check prepaid USD credit and free-trial allowance before placing calls, or when the user asks about remaining balance or trial calls. Returns `balance_usd`, `reserved_usd`, `available_usd`, trial counters, `price_per_minute_usd`, and optionally `agent_next_step`. |
 | `delete_call_content` | Permanently delete a finished call's transcript, summary, and audio while keeping billing metadata. Retry later if the call is still in progress. |
-| `estimate_call_cost` | Estimate prepaid call cost at the flat $0.22/min rate before placing a paid call. Minutes are rounded up to whole minutes with a 1-minute minimum. |
+| `estimate_call_cost` | Estimate prepaid call cost at $0.07/min hold/IVR + $0.22/min active talk before placing a paid call. Optional `hold_minutes` splits the estimate. Minutes are rounded up to whole minutes with a 1-minute minimum. |
 | `start_caller_id_verification` | Start verifying the user's own phone number so it can be passed as `caller_id` on `place_call`. Returns `validation_code` and instructions; the user enters the code on the verification call keypad, then call `check_caller_id_verification`. No extra cost. |
 | `check_caller_id_verification` | Confirm that caller ID verification succeeded and bind the number so it can be used as `caller_id`. `set_as_default` defaults to true. Call after the user enters the validation code. |
 | `list_caller_ids` | List verified caller IDs on this account, including which one is the default. Only these numbers may be passed as `caller_id` on `place_call`. |
@@ -202,7 +204,7 @@ Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
 
 `place_hebrew_call` remains supported as a backwards-compatible alias of `place_call` in `tools/call`, but is not listed in `tools/list`.
 
-`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 600; trial calls are capped at 120, or 180 for Israeli `1-800`/`1-700`/`1-599` business/IVR lines), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` / `female` / `auto`), `idempotency_key`. The `to` number accepts local Israeli formats, including `1-800`/`1-700`/`1-599` business lines, which auto-normalize to `+972…`.
+`place_call` requires `to`, `objective`, and `first_message`. Optional: `trial` (`boolean`; auto-applied on eligible verified `$0`-balance accounts when omitted, set `false` to force a paid call), `caller_id`, `max_duration_seconds` (default 300, max 3600 (60 min) for paid calls; trial calls are capped at 120, or 180 for Israeli `1-800`/`1-700`/`1-599` business/IVR lines), `allow_long_wait` (default false; skip IVR/hold check-ins for this call), `confirm_after_seconds` (optional seconds of IVR/hold before the check-in), `record` (default false), `disclose_ai` (default false), `voice`, `caller_gender`, `callee_gender` (`male` / `female` / `auto`), `idempotency_key`. The `to` number accepts local Israeli formats, including `1-800`/`1-700`/`1-599` business lines, which auto-normalize to `+972…`.
 
 Confirm the destination and objective with the user, and check `estimate_call_cost` before a paid call. Omit `caller_id` to use a Kolspeak-provided number.
 
@@ -266,10 +268,11 @@ curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
 | Item | Price |
 | --- | --- |
 | Trial | **3 free calls (up to 2 minutes (120s) for standard calls, or 3 minutes (180s) for Israeli `1-800`/`1-700`/`1-599` business/IVR lines)**, no credit card required, after Sign in with Google or email verification |
-| Per minute | Flat **$0.22/min USD** pay-as-you-go, 1-minute minimum, rounded up to whole minutes |
-| Top-up | $5 (22 min, ~15 calls), $15 (68 min, ~45 calls, Popular), $50 (227 min, ~150 calls), or custom $5+ |
+| Per minute | **$0.07/min USD** while on hold / IVR (before a live human answers), **$0.22/min USD** active conversation once a human answers. Prepaid pay-as-you-go, 1-minute minimum, rounded up to whole minutes |
+| Paid call length | Up to **60 minutes** per paid call, with a "keep waiting?" check-in every 10 minutes while still in an IVR or on hold (`continue_call`) |
+| Top-up | $5 minimum: $5 (22 active min, ~15 calls), $15 (68 active min, ~45 calls, Popular), $50 (227 active min, ~150 calls), or custom $5+ |
 | Credits | Never expire |
-| Own verified caller ID | No extra cost (or use a Kolspeak-provided number) |
+| Own verified caller ID | No extra cost for your own verified `+972` Israeli number (or use a Kolspeak-provided `+972` number) |
 | Subscription | None |
 
 ## Guides & Resources
@@ -299,7 +302,8 @@ Kolspeak הוא שרת MCP מרוחק לשיחות טלפון יוצאות בע�
 
 - שרת MCP מרוחק: `https://kolspeak.com/mcp` — **מומלץ:** התחברות עם OAuth 2.1, בלי מפתח API
 - REST: `https://kolspeak.com/v1/calls`
-- מחיר: `$0.22` לדקה, תשלום לפי שימוש, בלי מנוי, והקרדיט לא פג
+- מחיר: `$0.07` לדקה בזמן המתנה או בתפריט קולי (לפני שנציג אנושי עונה), ו־`$0.22` לדקה בשיחה פעילה אחרי שנציג עונה. תשלום לפי שימוש, טעינה מינימלית של `$5`, בלי מנוי, והקרדיט לא פג
+- שיחות בתשלום: עד 60 דקות לשיחה, עם שאלת "להמשיך להמתין?" כל 10 דקות כל עוד השיחה עדיין בתפריט קולי או בהמתנה
 - ניסיון: 3 שיחות חינם (עד 2 דקות לכל שיחה, או עד 3 דקות לקווי שירות ישראליים 1-800/1-700/1-599) — ללא כרטיס אשראי, לחשבון מאומת
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
 - קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)

@@ -2,13 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kolspeak/kolspeak",
   "title": "Kolspeak",
-  "description": "Israeli Hebrew phone calls for AI agents. 15 MCP tools, 3 free 2-3m calls, $0.22/min, own caller ID.",
+  "description": "Israeli Hebrew phone calls for AI agents. 16 MCP tools, 3 free calls, $0.07/m hold, $0.22/m talk.",
   "websiteUrl": "https://kolspeak.com",
   "repository": {
     "url": "https://github.com/kolspeak/kolspeak-mcp",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icons": [
     {
       "src": "https://kolspeak.com/icon-192.png",
