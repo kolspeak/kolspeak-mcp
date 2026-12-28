@@ -4,6 +4,8 @@
 [![Glama](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.kolspeak/kolspeak)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/kolspeak/kolspeak-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-kolspeak-kolspeak-mcp-e61680b6/badge.svg)](https://www.tensorblock.co/mcp/servers/github-kolspeak-kolspeak-mcp-e61680b6)
+
 
 **Kolspeak is a remote MCP server for outbound phone calls in natural spoken Israeli Hebrew**, with automatic fallback to English when the person answers in English or asks for it. AI agents use it to call Israeli businesses, restaurants, clinics, and people, navigate Hebrew or English phone menus (IVR) with touch-tone keys, and present either a Kolspeak-provided number or the user's own verified caller ID. Connect over Streamable HTTP with OAuth 2.1 at `https://kolspeak.com/mcp` — no API key required.
 
