@@ -28,12 +28,11 @@ Works with **Muse**, **Grok Bot**, **Instinct**, **Duet**, **Dots**, **Claude**,
 - **Paid calls up to 60 minutes** (`max_duration_seconds` up to 3600), billed through rolling credit leases. While a paid call is still in an IVR or on hold, a **"keep waiting?" check-in** happens every 10 minutes: `wait_for_call` returns `checkpoint: "awaiting_continue_confirmation"`, and the agent asks the user, then calls `continue_call` (optionally with `allow_long_wait: true` to skip further check-ins for the rest of that call). Pass `allow_long_wait: true` on `place_call` to skip check-ins from the start.
 - **Hebrew voices:** default male voice **Amit**, default female voice **Michal**. 30 voices in total.
 - **Israeli local numbers are normalized automatically** (`050-000-0000` → `+972500000000`).
-- **Transcripts are saved by default** and stay scoped to your account.
-- **Diagnostic audio** is retained internally for up to **14 days**, then deleted automatically. Delete a call's transcript and diagnostic audio immediately with `DELETE /v1/calls/{call_id}` (MCP: `delete_call_content`).
+- **Transcripts are returned by default** and stay scoped to your account. Recording links are off by default: pass `record: true` on `place_call` to get a recording URL for that call. To request deletion of a call's transcript, summary, and recording, email [support@kolspeak.com](mailto:support@kolspeak.com). See the [Privacy Policy](https://kolspeak.com/privacy).
 
 ## Copy-Paste Prompt Recipes
 
-Paste any of these into **Muse**, **Grok Bot**, **Instinct**, **Duet**, **Dots**, or any other MCP-compatible agent connected to Kolspeak. Replace the placeholder numbers and names with your own, and confirm the destination and objective before the call is placed.
+Paste any of these into **Muse**, **Grok Bot**, **Instinct**, **Duet**, **Dots**, or any other MCP-compatible agent connected to Kolspeak. In **Claude** or **ChatGPT**, pasting a prompt into the chat does not add a connector: first add `https://kolspeak.com/mcp` as a custom connector under **Settings → Connectors**, sign in, and then paste the prompt. Replace the placeholder numbers and names with your own, and confirm the destination and objective before the call is placed.
 
 **1. Wait on hold for Israeli customer service (`1-800`/`1-700`, Hot, Bezeq, banks, Kupat Holim)**
 
@@ -61,7 +60,7 @@ Use Kolspeak to make a quick call to [store name] at [phone number] in Hebrew, f
 
 ## Quickstart (recommended: OAuth 2.1, no API key)
 
-1. Add the remote MCP server `https://kolspeak.com/mcp` in your MCP client — just the URL, no headers.
+1. Add the remote MCP server `https://kolspeak.com/mcp` in your MCP client — just the URL, no headers. In Claude or ChatGPT, do this under **Settings → Connectors → Add custom connector** (pasting a prompt into the chat does not add the connector). In Grok Bot, Muse, or Cursor, you can paste a connect prompt or add the URL.
 2. Your client discovers the OAuth metadata:
    - `https://kolspeak.com/.well-known/oauth-protected-resource`
    - `https://kolspeak.com/.well-known/oauth-authorization-server`
@@ -105,7 +104,7 @@ Cursor prompts you to sign in with OAuth 2.1 the first time it connects.
 }
 ```
 
-If your Claude Desktop build supports remote custom connectors, you can instead add `https://kolspeak.com/mcp` as a connector and sign in with OAuth 2.1.
+In Claude, pasting a prompt into the chat does not add a connector. Instead, open **Settings → Connectors → Add custom connector**, enter `https://kolspeak.com/mcp`, and sign in with OAuth 2.1. Then paste your prompt.
 
 **Claude Code:**
 
@@ -130,7 +129,7 @@ Then run `/mcp` inside Claude Code and choose **Authenticate** to sign in with O
 
 ### ChatGPT
 
-Add Kolspeak as a custom / remote MCP connector in ChatGPT:
+In ChatGPT, pasting a prompt into the chat does not add a connector. Open **Settings → Connectors → Add custom connector**, then sign in with OAuth 2.1:
 
 - **URL:** `https://kolspeak.com/mcp`
 - **Authentication:** OAuth 2.1 (Sign in with Google or a 6-digit email code). No API key needed.
@@ -209,7 +208,7 @@ Prefer an environment variable or the client's secret store instead of committin
 
 ## MCP tools
 
-Live `tools/list` on `https://kolspeak.com/mcp` exposes **16 tools**:
+Live `tools/list` on `https://kolspeak.com/mcp` exposes **15 tools**:
 
 | Tool | Description |
 | --- | --- |
@@ -221,7 +220,6 @@ Live `tools/list` on `https://kolspeak.com/mcp` exposes **16 tools**:
 | `stop_call` | Hang up an active call early. Idempotent: returns `already_ended: true` if the call already finished; otherwise `stopped: true` with status `canceled`. |
 | `list_calls` | Browse recent call history to find a past `call_id` or filter by status. Optional `limit` defaults to 50 (max 100). Optional `status`: `queued`, `ringing`, `in_progress`, `completed`, `busy`, `failed`, `no_answer`, `canceled`. |
 | `get_balance` | Check prepaid USD credit and free-trial allowance before placing calls, or when the user asks about remaining balance or trial calls. Returns `balance_usd`, `reserved_usd`, `available_usd`, trial counters, `price_per_minute_usd`, and optionally `agent_next_step`. |
-| `delete_call_content` | Permanently delete a finished call's transcript, summary, and audio while keeping billing metadata. Retry later if the call is still in progress. |
 | `estimate_call_cost` | Estimate prepaid call cost at $0.09/min hold/IVR + $0.25/min active talk before placing a paid call. Optional `hold_minutes` splits the estimate. Minutes are rounded up to whole minutes with a 1-minute minimum. |
 | `start_caller_id_verification` | Start verifying the user's own phone number so it can be passed as `caller_id` on `place_call`. Returns `validation_code` and instructions; the user enters the code on the verification call keypad, then call `check_caller_id_verification`. No extra cost. |
 | `check_caller_id_verification` | Confirm that caller ID verification succeeded and bind the number so it can be used as `caller_id`. `set_as_default` defaults to true. Call after the user enters the validation code. |
@@ -282,14 +280,7 @@ curl -sS "https://kolspeak.com/v1/calls/CALL_ID/wait" \
   -H "Authorization: Bearer $KOLSPEAK_API_KEY"
 ```
 
-Delete the transcript and diagnostic audio:
-
-```bash
-curl -sS -X DELETE "https://kolspeak.com/v1/calls/CALL_ID" \
-  -H "Authorization: Bearer $KOLSPEAK_API_KEY"
-```
-
-`record` defaults to false. Recording URLs are not returned unless `record: true` is passed.
+`record` defaults to false. Recording URLs are not returned unless `record: true` is passed. Transcripts are returned by default. To request deletion of a call's transcript, summary, and recording, email [support@kolspeak.com](mailto:support@kolspeak.com) with the call ID. See the [Privacy Policy](https://kolspeak.com/privacy).
 
 ## Pricing
 
@@ -336,9 +327,9 @@ Kolspeak הוא שרת MCP מרוחק לשיחות טלפון יוצאות בע�
 - מספר מתקשר: מספר של Kolspeak בלי הגדרה, או אימות המספר שלכם בלי עלות נוספת
 - קולות: `Amit` (ברירת מחדל לגבר) ו־`Michal` (ברירת מחדל לאישה)
 - מספר מקומי ישראלי מנורמל אוטומטית: `050-000-0000` הופך ל־`+972500000000`
-- תמלולים נשמרים כברירת מחדל. אודיו אבחוני נשמר עד 14 יום. מחיקה מיידית: `DELETE /v1/calls/{call_id}`
+- תמלולים מוחזרים כברירת מחדל. קישור להקלטה מוחזר רק כשמעבירים `record: true`. לבקשת מחיקה של תמלול, סיכום והקלטה של שיחה, פונים אל [support@kolspeak.com](mailto:support@kolspeak.com).
 
-חיבור (מומלץ): מוסיפים את `https://kolspeak.com/mcp` כלקוח MCP מרוחק, בלי כותרות, ומתחברים עם Google או עם קוד בן 6 ספרות שנשלח לאימייל. אין צורך ליצור או להדביק מפתח API.
+חיבור (מומלץ): מוסיפים את `https://kolspeak.com/mcp` כלקוח MCP מרוחק, בלי כותרות (ב-Claude וב-ChatGPT: הגדרות ← Connectors ← Add custom connector; הדבקת פרומפט בצ׳אט לא מוסיפה את המחבר), ומתחברים עם Google או עם קוד בן 6 ספרות שנשלח לאימייל. אין צורך ליצור או להדביק מפתח API.
 
 ```json
 {
